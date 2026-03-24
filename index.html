@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Health Tracker</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f4f7f6; }
+        .container { max-width: 500px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        input, select { width: 100%; margin: 10px 0; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #28a745; color: white; border: none; padding: 10px; width: 100%; cursor: pointer; border-radius: 4px; }
+        #output { margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 4px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Daily Health Tracker</h2>
+    
+    <label>Current Weight (kg):</label>
+    <input type="number" id="weight" placeholder="e.g. 75">
+
+    <label>Steps Taken:</label>
+    <input type="number" id="steps" placeholder="e.g. 10000">
+
+    <label>Food/Drink Intake (Select all that apply):</label>
+    <select id="intake" multiple size="7">
+        <option value="Wheat">Wheat</option>
+        <option value="Soft Drinks">Soft Drinks</option>
+        <option value="Water">Water (Keep it up!)</option>
+        <option value="Sugars">Sugars</option>
+        <option value="Carbs">Carbs</option>
+        <option value="Vegetables">Vegetables</option>
+    </select>
+    <small>Hold Ctrl (Cmd on Mac) to select multiple</small>
+
+    <button py-click="process_data">Calculate & Log</button>
+
+    <div id="output">Results will appear here...</div>
+</div>
+
+<script type="py">
+from pyscript import document
+
+def process_data(event):
+    # Get values from HTML
+    weight_input = document.querySelector("#weight").value
+    steps_input = document.querySelector("#steps").value
+    intake_select = document.querySelector("#intake")
+    
+    # Get selected items from the list
+    selected_items = [opt.value for opt in intake_select.options if opt.selected]
+    
+    # Logic for distance (Average step is ~0.762 meters)
+    try:
+        steps = float(steps_input)
+        km = (steps * 0.762) / 1000
+        
+        # Build the summary
+        summary = f"--- Daily Report ---\n"
+        summary += f"Weight: {weight_input} kg\n"
+        summary += f"Distance Covered: {km:.2f} km\n"
+        summary += f"Items Consumed: {', '.join(selected_items) if selected_items else 'None selected'}\n\n"
+        
+        # Simple Health Logic
+        if "Soft Drinks" in selected_items or "Sugars" in selected_items:
+            summary += "⚠️ Note: High sugar intake might slow weight loss."
+        elif "Vegetables" in selected_items and "Water" in selected_items:
+            summary += "✅ Great job on the greens and hydration!"
+        else:
+            summary += "Stay consistent!"
+
+        document.querySelector("#output").innerText = summary
+    except ValueError:
+        document.querySelector("#output").innerText = "Please enter valid numbers for weight and steps."
+</script>
+
+</body>
+</html>
